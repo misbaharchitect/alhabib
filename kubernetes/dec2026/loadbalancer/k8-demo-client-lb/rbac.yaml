@@ -1,0 +1,23 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: default
+  name: spring-cloud-k8s-reader
+rules:
+  - apiGroups: [""]
+    resources: ["services", "pods", "configmaps", "endpoints"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: spring-cloud-k8s-reader-binding
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: default
+    namespace: default
+roleRef:
+  kind: Role
+  name: spring-cloud-k8s-reader
+  apiGroup: rbac.authorization.k8s.io

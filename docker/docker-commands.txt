@@ -1,0 +1,56 @@
+docker images
+docker images | grep docker
+docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.CreatedSince}}\t{{.Size}}"
+docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.CreatedAt}}\t{{.Size}}"
+docker ps
+docker ps -a
+docker rm mycontainer
+docker rmi myimage
+
+mvn clean install -Dmaven.test.skip
+docker build -t dockerdemo:1.0 .
+docker build -f Dockerfile-Multistage -t dockerdemoclient:1.0 .
+docker run -d -p 8081:8081 dockerdemoclient:1.0
+
+docker logout
+docker login
+docker tag a74f7fe8c8f5 misbaharchitect/mypublicrepo:dockerdemo_1.0
+docker push misbaharchitect/mypublicrepo:dockerdemo_1.0
+docker rmi misbaharchitect/mypublicrepo:dockerdemo_1.0
+docker pull misbaharchitect/mypublicrepo:dockerdemo_1.0
+
+docker network ls
+# create Bridge network
+docker network create my-network
+
+docker run -d -p 8080:8080 --name docker-demo --network my-network misbaharchitect/mypublicrepo:dockerdemo_1.0
+docker run -d -p 8081:8081 --name docker-client-demo --network my-network -e SERVER_URL=http://docker-demo:8080/ dockerdemoclient:1.0
+
+docker logs a1aa98eec8018add00dc1e7dfa7532781cad0ea87140ac7e8a15b9295cb54c69
+docker logs -f a1aa98eec8018add00dc1e7dfa7532781cad0ea87140ac7e8a15b9295cb54c69
+
+docker exec -it docker-demo-client sh
+# hit api to write to file
+cat /home/ubuntu/tmp/a.txt
+docker stop docker-demo-client
+docker rm docker-demo-client
+docker start docker-demo-client
+docker exec -it docker-demo-client sh
+cat /home/ubuntu/tmp/a.txt
+
+docker volume ls
+
+docker run -d -p 8081:8081 --name docker-demo-client --network my-network -e SERVER_URL=http://docker-demo:8080/ -e FILE_PATH=/app/tmp -v /home/ubuntu/tmp:/app/tmp dockerdemoclient:1.0
+
+docker exec -it docker-demo-client sh
+cat tmp/myfile1.txt
+
+# Docker compose (implement network, volume)
+docker-compose --version
+docker-compose up -d
+docker-compose logs
+docker-compose logs -f
+docker-compose logs -f docker-demo
+
+
+

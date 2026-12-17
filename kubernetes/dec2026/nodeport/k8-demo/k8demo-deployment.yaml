@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8demo-deployment
+#  labels:
+#    app: k8demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: k8demo-label
+  template:
+    metadata:
+      labels:
+        app: k8demo-label
+    spec:
+      containers:
+      - name: k8demo
+        image: k8demo:1.1
+#        imagePullPolicy: Never
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080

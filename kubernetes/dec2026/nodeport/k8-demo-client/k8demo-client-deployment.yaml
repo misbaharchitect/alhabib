@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8demo-client-deployment
+#  labels:
+#    app: k8demo-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: k8demo-client-label
+  template:
+    metadata:
+      labels:
+        app: k8demo-client-label
+    spec:
+      containers:
+      - name: k8demo-client
+        image: k8demo-client:1.1
+        imagePullPolicy: Never
+#        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8081
+        env:
+          - name: SERVER_URL
+            value: "http://k8demo-service:8080"

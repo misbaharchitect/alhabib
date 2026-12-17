@@ -1,0 +1,37 @@
+services:
+  docker-demo-client:
+    build:
+      context: ./docker-demo-client      # Path to the directory containing its Dockerfile
+      dockerfile: Dockerfile
+    container_name: docker-demo-client
+    ports:
+      - "8081:8081"                 # Accessible from your host at http://localhost:8080
+    environment:
+      - SPRING_PROFILES_ACTIVE=prd
+      # Passes the internal Docker DNS URL of the second service to Spring Boot
+      - SERVER_URL=http://docker-demo:8080
+      - FILE_PATH=/app/tmp
+    volumes:
+      - /home/ubuntu/tmp:/app/tmp
+    depends_on:
+      - docker-demo
+    networks:
+      - spring-net
+
+  # Second Spring Boot Service (e.g., Downstream Service)
+  docker-demo:
+    build:
+      context: ./docker-demo  # Path to the directory containing its Dockerfile
+      dockerfile: Dockerfile
+    container_name: docker-demo
+    ports:
+      - "8080:8080"                 # Maps host port 8080 to container's internal port 8080
+    environment:
+      - SPRING_PROFILES_ACTIVE=prd
+    networks:
+      - spring-net
+
+networks:
+  spring-net:
+    driver: bridge
+

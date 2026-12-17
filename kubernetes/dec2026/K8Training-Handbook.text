@@ -1,0 +1,78 @@
+- Generate a new project eg. in Spring Boot
+- Build an API
+- Build the API locally
+http://localhost:8081
+http://localhost:8081/swagger-ui/index.html
+
+--driver=docker defines the infrastructure layer (how Minikube runs the Kubernetes node itself),
+whereas --container-runtime=docker defines the internal layer
+(what engine Kubernetes uses inside that node to run your application pods).
+
+minikube start --container-runtime=docker
+Check container runtime: kubectl get nodes -o wide
+docker://29.7.2
+- Build jar - mvn package -Dmaven.test.skip
+              mvn clean package -Dspring.profiles.active=prd
+- Build Dockerfile
+- List docker images
+docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.CreatedAt}}\t{{.Size}}"
+docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.CreatedSince}}\t{{.Size}}"
+
+- This is required as minikube can't see host Docker images, so Run in every shell - eval $(minikube docker-env)
+  This eval command needs to be run every time a new terminal is opened.
+
+- TO verify, if eval command was run:
+k8-demo-client$ env | grep DOCKER_
+DOCKER_TLS_VERIFY=1
+DOCKER_CERT_PATH=/home/ubuntu/.minikube/certs
+DOCKER_HOST=tcp://192.168.49.2:2376
+
+- After running eval, Build DockerImage - docker build -t <your-image-name>:1.0 .
+eg. docker build -t k8demo-client:1.0 .
+  you can check - minikube image ls | grep k8demo
+  if you get following error Then Run:
+    or pull already built image: minikube image load <image-name>:<tag>
+    or delete cluster:
+        minikube delete
+        minikube start --container-runtime=docker
+
+  If above does not work, use minikube to build image
+  minikube image build -t k8demo-client:1.0 .
+
+kubectl describe pod <pod-name>
+
+- Run Deployment - kubectl apply -f k8demo-client.yaml
+- If need to delete Deployment (deletes everything Deployment created including pod)
+  Run - kubectl delete deployment k8demo-client-deployment
+  kubectl delete -f deployment.yaml
+
+
+- To access pod locally, create a servie
+k apply -f k8demo-client-service.yaml
+- Access pod locally: minikube service <your-service> --url
+eg. minikube service k8demo-client-service --url
+
+# For Nodeport (uses client-side load balancing, ie. spring boot takes care of it)
+- first run : kubectl apply -f rbac.yml
+- then run : kubectl apply -f k8demo-client-deployment.yaml
+- then run : kubectl apply -f k8demo-client-service.yaml
+
+There are three scenarios of Load balancing:
+1) Client-side Load balancing (not preferred). Client microservice asks K8 to provide all pods of the server microservice.
+    and then client-service takes care of load balancing. eg. spring-cloud-starter-kubernetes-fabric8-loadbalancer
+2) Kubernetes provided Load balancing from one microservice to another microservice. Kubernetes provides it out of the box.
+   In "loadbalancer" directory, this is implemented between k8-demo-client-lb and k8-dome-lb (using ClusterIP)
+3) Kubernetes requires an external Load balancer (usually from cloud like AWS, Azure, GCP) to implement load balancing
+    from one microservice to another microservice. Kubernetes does not provide it out of the box. We can use "minikube tunnel".
+      In "loadbalancer" directory, this is implemented between k8-demo-client-lb and the traffic coming from Browser.
+- In a new terminal, run following command, do not close this terminal
+    minikube tunnel
+- switch to previous terminal
+    kubectl get svc
+    AME                       TYPE           CLUSTER-IP     EXTERNAL-IP    PORT(S)          AGE
+    k8demo-client-service-lb   LoadBalancer   10.98.31.122   10.98.31.122   8081:32000/TCP   11m
+
+    use EXTERNAL-IP to call the service from browser. After each call, wait for around 2 minutes, to see the load balancing.
+
+- Test all the scenario from browsers and wait for 2 minutes between the calls to see the load balancing in action.
+
