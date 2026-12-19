@@ -10,5 +10,5 @@ spec:
       protocol: TCP
       port: 8085
       targetPort: 8085
-      nodePort: 32000
+      nodePort: 32000 # 30000 - 32767
   type: NodePort

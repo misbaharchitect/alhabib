@@ -5,7 +5,7 @@ metadata:
 #  labels:
 #    app: k8demo-config
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: k8demo-config
@@ -16,9 +16,10 @@ spec:
     spec:
       containers:
       - name: k8demo-config
-        image: k8demo-config:1.1
-        imagePullPolicy: Never
-#        imagePullPolicy: IfNotPresent
+#        image: k8demo-config:1.1
+        image: misbaharchitect/mypublicrepo:k8demo-config
+#        imagePullPolicy: Never
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8085
           protocol: TCP

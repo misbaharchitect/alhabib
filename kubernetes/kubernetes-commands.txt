@@ -56,6 +56,11 @@ kubectl get svc
 minikube service k8demo-config-service --url
 minikube service k8demo-config-service
 
+--- Change ConfigMap and Restrat Pod ---
+First change the property in k8demo-config.yaml, then:
+kubectl apply -f k8demo-config.yaml
+kubectl rollout restart deployment/k8demo-config-deployment
+
 - Secret
 echo -n 'xyz123abc' | base64
 # Output: eHl6MTIzYWJj
@@ -114,10 +119,8 @@ Path:          /tmp/hostpath-provisioner/default/k8demo-config-pvc
 Write to location from swagger
 
 minikube ssh
-kubectl describe pv $(kubectl get pvc k8demo-app-pvc -o jsonpath='{.spec.volumeName}')
-       /tmp/hostpath-provisioner/default/k8demo-config-pvc
 ls -la /tmp/hostpath-provisioner/default/k8demo-config-pvc
-ls -la /tmp/hostpath-provisioner/default/k8demo-config-pvc
+cat /tmp/hostpath-provisioner/default/k8demo-config-pvc/new-file-that-you-wrote.txt
 
 kubectl get pv $(kubectl get pvc k8demo-config-pvc -o jsonpath='{.spec.volumeName}') -o jsonpath='{.spec.hostPath.path}{"\n"}'
 
