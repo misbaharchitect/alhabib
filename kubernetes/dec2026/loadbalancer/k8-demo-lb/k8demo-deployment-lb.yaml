@@ -16,7 +16,8 @@ spec:
     spec:
       containers:
       - name: k8demo-lb
-        image: k8demo-lb:1.2
+#        image: k8demo-lb:1.2
+        image: misbaharchitect/mypublicrepo:k8demo-lb
 #        imagePullPolicy: Never
         imagePullPolicy: IfNotPresent
         ports:
