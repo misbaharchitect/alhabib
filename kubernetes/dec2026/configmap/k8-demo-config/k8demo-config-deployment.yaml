@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8demo-config-deployment
+#  labels:
+#    app: k8demo-config
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: k8demo-config
+  template:
+    metadata:
+      labels:
+        app: k8demo-config
+    spec:
+      containers:
+      - name: k8demo-config
+        image: k8demo-config:1.1
+        imagePullPolicy: Never
+#        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8085
+          protocol: TCP
+        env:
+        - name: MY_PROPERTY
+          valueFrom:
+            configMapKeyRef:
+              name: my-app-config
+              key: my-property
+        - name: YOUR_PROPERTY
+          valueFrom:
+            configMapKeyRef:
+              name: my-app-config
+              key: your-property
+        - name: MY_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: my-app-secret
+              key: my-secret

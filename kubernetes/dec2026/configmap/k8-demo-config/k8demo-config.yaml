@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: my-app-config
+data:
+  my-property: "111111"
+  your-property: "222222"
+  file-path: /app/data

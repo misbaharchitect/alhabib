@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8demo-config-deployment
+#  labels:
+#    app: k8demo-config
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: k8demo-config
+  template:
+    metadata:
+      labels:
+        app: k8demo-config
+    spec:
+      containers:
+      - name: k8demo-config
+        image: k8demo-config:1.2
+        imagePullPolicy: Never
+#        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8085
+          protocol: TCP
+        volumeMounts:
+          - mountPath: /app/data
+            name: app-storage
+
+        env:
+        - name: MY_PROPERTY
+          valueFrom:
+            configMapKeyRef:
+              name: my-app-config
+              key: my-property
+        - name: YOUR_PROPERTY
+          valueFrom:
+            configMapKeyRef:
+              name: my-app-config
+              key: your-property
+        - name: FILE_PATH
+          valueFrom:
+            configMapKeyRef:
+              name: my-app-config
+              key: file-path
+        - name: MY_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: my-app-secret
+              key: my-secret
+
+
+      volumes:
+        - name: app-storage
+          persistentVolumeClaim:
+            claimName: k8demo-config-pvc

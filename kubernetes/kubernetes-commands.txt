@@ -1,0 +1,187 @@
+
+- Install Minikube:
+https://kubernetes.io/docs/tasks/tools/
+curl -LO https://github.com/kubernetes/minikube/releases/latest/download/minikube-linux-amd64
+sudo install minikube-linux-amd64 /usr/local/bin/minikube && rm minikube-linux-amd64
+
+minikube version
+minikube version: v1.39.0
+commit: 7a9f6a841470a207de8cf4bafcccee0969d8ba10
+
+
+v1.39.0 -> Switches the default container runtime to containerd
+minikube start --container-runtime=docker
+minikube stop
+minikube delete
+
+minikube delete --all --purge
+minikube start --driver=docker
+
+Check container runtime:
+kubectl get nodes -o wide
+docker://29.7.2
+
+Kubectl is inbuilt into minikube:
+minikube kubectl -- get pods
+
+- Install Kubectl (Standalone)
+https://kubernetes.io/docs/tasks/tools/
+https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/
+
+- List docker images
+docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.CreatedAt}}\t{{.Size}}"
+docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.CreatedSince}}\t{{.Size}}"
+
+This eval command needs to be run every time a new terminal is opened.
+eval $(minikube docker-env)
+This is required as minikube can't see host Docker images, so Run in every shell -
+
+- configMap demo:
+kubectl apply -f k8demo-config.yaml
+kubectl get configmap
+NAME               DATA   AGE
+kube-root-ca.crt   1      8m48s
+my-app-config      2      12s
+
+kubectl describe configmap <configmap-name>
+kubectl describe configmap my-app-config
+kubectl describe configmap my-app-config
+
+
+kubectl apply -f k8demo-config-deployment.yaml
+kubectl get deploy
+kubectl get po
+kubectl apply -f k8demo-config-service.yaml
+kubectl get svc
+minikube service k8demo-config-service --url
+minikube service k8demo-config-service
+
+- Secret
+echo -n 'xyz123abc' | base64
+# Output: eHl6MTIzYWJj
+
+kubectl apply -f k8demo-secret.yaml
+kubectl apply -f k8demo-config-deployment.yaml
+kubectl apply -f k8demo-config-service.yaml
+
+- Self Healing
+kubectl get pods,deployments
+
+watch pod in first terminal
+k get pods -w <pod-name>
+k get pods -w k8demo-config-deployment-86f6c79479-km95s
+
+in another terminal, delete pod and then monitor first terminal
+kubectl delete pod <pod-name>
+kubectl delete pod k8demo-config-deployment-86f6c79479-km95s
+
+Notice below, a new pod was started (suffix is different):
+k get po
+NAME                                        READY   STATUS    RESTARTS   AGE
+k8demo-config-deployment-86f6c79479-k6tch   1/1     Running   0          2m4s
+
+- Scaling
+Scale-Out:
+update deployment file replicas to 3
+k get po
+k get endpoints
+# 1 pod appear
+k8demo-config-service   10.244.0.9:8085     34m
+
+k apply -f k8demo-config-deployment.yaml
+k get endpoints
+# now 3 pods appear
+k8demo-config-service   10.244.0.10:8085,10.244.0.11:8085,10.244.0.9:8085   35m
+
+Scale-In:
+update deployment file replicas to 1
+k get po
+k get endpoints
+# 3 pods appear
+k8demo-config-service   10.244.0.10:8085,10.244.0.11:8085,10.244.0.9:8085   35m
+
+k apply -f k8demo-config-deployment.yaml
+k get endpoints
+# now 1 pod appear
+k8demo-config-service   10.244.0.9:8085     37m
+
+
+- Volume
+k apply -f k8demo-volume.yaml
+kubectl describe pv $(kubectl get pvc k8demo-config-pvc -o jsonpath='{.spec.volumeName}')
+Grab path:
+Path:          /tmp/hostpath-provisioner/default/k8demo-config-pvc
+Write to location from swagger
+
+minikube ssh
+kubectl describe pv $(kubectl get pvc k8demo-app-pvc -o jsonpath='{.spec.volumeName}')
+       /tmp/hostpath-provisioner/default/k8demo-config-pvc
+ls -la /tmp/hostpath-provisioner/default/k8demo-config-pvc
+ls -la /tmp/hostpath-provisioner/default/k8demo-config-pvc
+
+kubectl get pv $(kubectl get pvc k8demo-config-pvc -o jsonpath='{.spec.volumeName}') -o jsonpath='{.spec.hostPath.path}{"\n"}'
+
+docker@minikube:~$ ls -la /tmp/hostpath-provisioner/default/k8demo-config-pvc
+total 12
+drwxrwxrwx 2 root root 4096 Dec 19 04:07 .
+drwxr-xr-x 3 root root 4096 Dec 19 03:52 ..
+-rw-r--r-- 1 root root    9 Dec 19 04:07 a.txt
+
+cat /tmp/hostpath-provisioner/default/k8demo-config-pvc/a.txt
+
+
+kubectl delete pod <pod-name>
+kubectl delete pod k8demo-config-deployment-c7d646c44-6txkr
+
+new pod spawned:
+k8demo-config-deployment-c7d646c44-psnrg
+
+k exec -it k8demo-config-deployment-c7d646c44-psnrg -- /bin/bash
+ls /app/data
+cat /app/data/a.txt
+
+--------------
+docker build -t k8demo-client:1.0 .
+minikube image ls | grep k8demo
+minikube image load <your-image-name>:<tag>
+
+kubectl apply -f <your-deployement-yml-file>
+kubectl delete -f <your-deployement-yml-file>
+kubectl apply -f <your-service-yml-file>
+kubectl delete -f <your-service-yml-file>
+
+kubectl get deployments
+kubectl get deploy
+kubectl get pods
+kubectl get po
+kubectl get pod --watch
+kubectl get events
+kubectl config view
+
+kubectl logs <your-pod>
+
+kubectl get services
+kubectl get svc
+
+Get service url to hit from browser
+minikube service <your-service> --url
+This opens up a browser window that serves your app and shows the app's response.
+minikube service <your-service>
+
+kubectl logs <pod>>
+kubectl describe pod <pod>>
+kubectl exec -it <pod>> -- /bin/bash
+
+
+
+Additional info:
+targetPort in service.yml must always match the port your application actually listens on inside the container (containerPort) in deployment.yml.
+External User → NodeIP:32000 (nodePort) → Service:8085 (port) → Pod:8085 (targetPort)
+
+containerPort in deployment.yml -> "8085"	Application listening port. Documents the port your containerized app actually binds to and listens on.
+
+service.yml:
+nodePort-32000 External entry point. Exposes the Service on every cluster node's IP at port 32000 (must be 30000–32767).
+port-8085 Internal Service port. Other Pods inside the cluster call your Service using <service-name>:8085.
+targetPort-8085	Destination port on the Pod. The Service forwards incoming traffic to this specific port inside the Pod.
+
