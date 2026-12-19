@@ -3,6 +3,6 @@ kind: ConfigMap
 metadata:
   name: my-app-config
 data:
-  my-property: "111111"
+  my-property: "aaaaaaa"
   your-property: "222222"
   file-path: /app/data

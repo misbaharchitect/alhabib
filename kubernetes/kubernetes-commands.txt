@@ -188,3 +188,22 @@ nodePort-32000 External entry point. Exposes the Service on every cluster node's
 port-8085 Internal Service port. Other Pods inside the cluster call your Service using <service-name>:8085.
 targetPort-8085	Destination port on the Pod. The Service forwards incoming traffic to this specific port inside the Pod.
 
+For LoadBalancer handson:
+- Kubernetes provided Load balancing from one microservice to another microservice. Kubernetes provides it out of the box.
+   In "loadbalancer" directory, this is implemented between k8-demo-client-lb and k8-dome-lb (using ClusterIP)
+- Kubernetes requires an external Load balancer (usually from cloud like AWS, Azure, GCP) to implement load balancing
+    from one microservice to another microservice. Kubernetes does not provide it out of the box. We can use "minikube tunnel".
+      In "loadbalancer" directory, this is implemented between k8-demo-client-lb and the traffic coming from Browser.
+
+Bring k8-demo-lb and k8-demo-client-lb Pods and Services UP.
+Then do following:
+- In a new terminal, run following command, do not close this terminal
+    minikube tunnel
+- switch to previous terminal
+    kubectl get svc
+    AME                       TYPE           CLUSTER-IP     EXTERNAL-IP    PORT(S)          AGE
+    k8demo-client-service-lb   LoadBalancer   10.98.31.122   10.98.31.122   8081:32000/TCP   11m
+
+    use EXTERNAL-IP to call the service from browser. After each call, wait for around 2 minutes, to see the load balancing.
+
+

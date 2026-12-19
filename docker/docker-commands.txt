@@ -1,3 +1,9 @@
+docker run hello-world
+docker run ubuntu
+docker exec -it ubuntu bash
+docker run -it ubuntu bash
+docker run --rm -it --name ubuntu ubuntu bash
+
 docker images
 docker images | grep docker
 docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.CreatedSince}}\t{{.Size}}"
@@ -9,7 +15,9 @@ docker rmi myimage
 
 mvn clean install -Dmaven.test.skip
 docker build -t dockerdemo:1.0 .
+docker build -t dockerdemoclient:2.0 .
 docker build -f Dockerfile-Multistage -t dockerdemoclient:1.0 .
+docker run -d --name docker-demo -p 8080:8080 dockerdemo:1.0
 docker run -d -p 8081:8081 dockerdemoclient:1.0
 
 docker logout
@@ -17,6 +25,8 @@ docker login
 docker tag a74f7fe8c8f5 misbaharchitect/mypublicrepo:dockerdemo_1.0
 docker push misbaharchitect/mypublicrepo:dockerdemo_1.0
 docker rmi misbaharchitect/mypublicrepo:dockerdemo_1.0
+docker pull misbaharchitect/mypublicrepo:dockerdemo_1.0
+
 docker pull misbaharchitect/mypublicrepo:dockerdemo_1.0
 
 docker network ls
@@ -39,6 +49,8 @@ docker exec -it docker-demo-client sh
 cat /home/ubuntu/tmp/a.txt
 
 docker volume ls
+docker volume create mynewvolume
+docker volume inspect mynewvolume
 
 docker run -d -p 8081:8081 --name docker-demo-client --network my-network -e SERVER_URL=http://docker-demo:8080/ -e FILE_PATH=/app/tmp -v /home/ubuntu/tmp:/app/tmp dockerdemoclient:1.0
 
@@ -52,5 +64,75 @@ docker-compose logs
 docker-compose logs -f
 docker-compose logs -f docker-demo
 
+run these commands from directory where docker-compose.yml file is present:
+docker-compose config
+docker-compose config -q
+docker-compose build
+docker-compose up
+docker-compose down
+docker-compose start
+docker-compose stop
+
+# Additional commands:
+docker stop $(docker ps -a -q) #stop ALL containers
+docker rm -f $(docker ps -a -q) # remove ALL containers
+docker system prune
+
+docker logs f627875a674f
+Using the --follow or -f flag will tail -f (follow) the Docker container logs:
+docker logs <container_id> -f
+The --tail flag will show the last number of log lines you specify:
+docker logs <container_id> --tail N
+The -t or --timestamp flag will show the timestamps of the log lines:
+docker logs <container_id> -t
+docker logs <container_id> | grep pattern
+# case insensitive search
+docker logs <container_id> | grep -i error
+docker logs <container_id> | grep -i orders
+docker logs <container_id> | grep orders
+
+The --details flag will show extra details about the log lines:
+docker logs <container_id> --details
+
+Copy to container:
+docker cp <src-path> <container>:<dest-path>
+docker cp newfile.txt d2a9bbc88525:/
+Copy from container:
+docker cp <containerId>:/file/path/within/container /host/path/target
+docker cp d2a9bbc88525:/another.txt .
+
+docker --help | grep -E "(export|import|load|save)"
+
+:::: Memory and CPU Options ::::
+docker stats
+docker stats --no-stream
+
+# Allows the container to use up to 1.5 CPU cores
+docker run -d --cpus="1.5" my-image
+
+Control Groups(cgroups) limit resource usage for containers.
+limit:
+	- amount of memory available to the container
+	- number of available CPUs
+	- CPU constraints like shares and quotas
+
+Memory Option: -m or --memory, minimum is 4M
+docker run -m 200m my-image
+
+docker update -m=500m --memory-swap 501m dc6388611ba9
+
+CPU: --cpu-shares or -c (relative weight, so below two container would use 75% and 25% respectively), default is 1024
+docker run --cpu-shares=1024 my-image
+docker run --cpu-shares=512 my-image
+
+# Both would get 50%
+docker run --cpu-shares=1024 my-image
+docker run --cpu-shares=1024 my-image
+
+# --cpus number of cpus
+docker run --cpus=1 my-image
+
+# --cpu-period number of cpus: limit CPU CFS(Completely Fair Scheduler) period or quota
+docker run --cpu-period=50000 --cpu-quota=25000 my-image
 
 
